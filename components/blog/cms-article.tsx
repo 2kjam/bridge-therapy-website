@@ -1,3 +1,4 @@
+import { stagingArticleHtml } from "@/lib/babylovegrowth/editorial";
 import { stagingArticleCover } from "@/lib/babylovegrowth/cover";
 import { VerifiedArticleAuthorCard } from "@/components/blog/article-author-card";
 import { stagingArticleAuthor } from "@/lib/babylovegrowth/authorship";
@@ -18,7 +19,7 @@ export function CmsArticleTemplate({ article }: { article: BlogArticle }) {
   const publication = stagingArticlePublication(article);
   const cover = stagingArticleCover(article);
   const hero = cover?.metadataUrl ?? articleImageUrls(article.content_html)[0];
-  const presentation = articlePresentation(presentArticleBody(cleanArticleHtml(article.content_html, article.slug, article.title)));
+  const presentation = articlePresentation(presentArticleBody(cleanArticleHtml(stagingArticleHtml(article), article.slug, article.title)));
   return <SiteShell styles={[...blogStyles, "/cms-article.css"]}>
     {attribution && author && <StructuredData data={{
       "@context": "https://schema.org",
