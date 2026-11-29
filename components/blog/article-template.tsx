@@ -1,3 +1,4 @@
+import { ArticleDisclaimer } from "@/components/blog/article-disclaimer";
 import { ArticleAuthorCard } from "@/components/blog/article-author-card";
 import { StructuredData } from "@/components/structured-data";
 import { articleSchema } from "@/lib/seo/schema";
@@ -97,6 +98,7 @@ export function ArticleTemplate({ post }: { post: BlogPost }) {
             }}
           />
           <ArticleAuthorCard post={post} />
+          <ArticleDisclaimer />
         </article>
         <nav className="blog-neighbors" aria-label="Article navigation">
           {older && (

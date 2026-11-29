@@ -1,3 +1,4 @@
+import { ArticleDisclaimer } from "@/components/blog/article-disclaimer";
 import { stagingArticleHtml } from "@/lib/babylovegrowth/editorial";
 import { stagingArticleCover } from "@/lib/babylovegrowth/cover";
 import { VerifiedArticleAuthorCard } from "@/components/blog/article-author-card";
@@ -39,6 +40,7 @@ export function CmsArticleTemplate({ article }: { article: BlogArticle }) {
         {cover ? <img className="blog-featured-image" src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} style={{ width: "100%", height: "auto", display: "block" }} loading="eager" fetchPriority="high" decoding="async" referrerPolicy="no-referrer" /> : presentation.heroHtml && <div className="cms-article-hero" dangerouslySetInnerHTML={{ __html: presentation.heroHtml }} />}
         <div className="legacy-article-body cms-article-body" dangerouslySetInnerHTML={{ __html: presentation.bodyHtml }} />
         {attribution && author && <VerifiedArticleAuthorCard author={author} displayedByline={attribution.name} />}
+        <ArticleDisclaimer />
       </article>
       <div className="blog-return"><a href="/blog/">← All articles</a></div>
     </main>
