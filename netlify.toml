@@ -60,3 +60,6 @@ force = true
 function = "indexing-guard"
 path = "/*"
 excludedPath = "/__forms.html"
+
+[[plugins]]
+package = "./netlify/plugins/bridge-blog"
