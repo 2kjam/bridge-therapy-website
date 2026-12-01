@@ -50,8 +50,22 @@ export default async (req,ctx)=>{
       if(previous?.fingerprint!==fingerprint)return json({success:false,error:'That URL is already reserved for a different article'});
     }
     const marker='trigger/'+record.slug;
-    const claimed=await store.setJSON(marker,{at:new Date().toISOString()},{onlyIfNew:true});
-    if(!claimed.modified)return json({success:true,action:'queued'});
+    // Absence of a live page is checked above. Bound the deduplication window
+    // so an accepted but failed deployment doesn't permanently wedge this slug.
+    const now=Date.now();
+    const attempt={at:new Date(now).toISOString()};
+    const leaseMs=10*60*1000;
+    let claimed=await store.setJSON(marker,attempt,{onlyIfNew:true});
+    if(!claimed.modified){
+      const existing=await store.getWithMetadata(marker,{type:'json',consistency:'strong'});
+      const started=Date.parse(existing?.data?.at??'');
+      if(Number.isFinite(started)&&now-started<leaseMs)
+        return json({success:true,action:'queued'});
+      claimed=existing?.etag
+        ? await store.setJSON(marker,attempt,{onlyIfMatch:existing.etag})
+        : await store.setJSON(marker,attempt,{onlyIfNew:true});
+      if(!claimed.modified)return json({success:true,action:'queued'});
+    }
     try{
       const kicked=await fetch(hook,{method:'POST',headers:{'content-type':'application/json'},body:'{}',redirect:'error',signal:AbortSignal.timeout(7000)});
       if(!kicked.ok)throw Error('build was not accepted');
