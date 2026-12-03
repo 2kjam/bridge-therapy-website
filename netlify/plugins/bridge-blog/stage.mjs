@@ -45,7 +45,11 @@ export async function stageApprovedRecords(store,root){
     await mkdir(dir,{recursive:true});
     await mkdir(imageDir,{recursive:true});
     await Promise.all(imgs.map(img=>writeFile(join(imageDir,img.filename),img.bytes,{flag:'wx'})));
-    await writeFile(join(dir,'body.html'),record.body,{flag:'wx'});
+    // Keep the vendor archive intact; apply the requested removal only to this published article.
+    const body=record.slug==='online-therapy-insurance-texas'
+      ? record.body.replace("<p>Our advice is simple. Call your insurer, ask the three questions in this article, and then reach out to us so we can talk through what works for you.</p>",'')
+      : record.body;
+    await writeFile(join(dir,'body.html'),body,{flag:'wx'});
     await writeFile(join(dir,'metadata.json'),JSON.stringify(metadata,null,2)+'\n',{flag:'wx'});
     paths.push(articlePath);
     rendered++;
