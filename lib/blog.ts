@@ -124,6 +124,11 @@ export function blogDate(post: Pick<BlogPost, "publicationDate">): string {
   }).format(new Date(`${post.publicationDate}T12:00:00Z`));
 }
 
+// Editorial date corrections for specific native posts, independent of the import time.
+const nativeDateOverrides: Readonly<Record<string, string>> = Object.freeze({
+  "/blog/ptsd-and-relationships/": "2026-12-03",
+});
+
 // Native articles share the migrated article model, template and cards. Source
 // evidence directories remain reserved for the 19 immutable Squarespace records.
 export function getNewBlogPosts(includeDrafts = false): BlogPost[] {
@@ -150,8 +155,12 @@ export function getNewBlogPosts(includeDrafts = false): BlogPost[] {
           !Number.isFinite(Date.parse(post.publishedAt)))
       )
         throw new Error("An approved publication date is required");
+      const overrideDate = nativeDateOverrides[post.legacyPath];
       return {
         ...post,
+        ...(overrideDate && post.status === "published"
+          ? { publicationDate: overrideDate, publishedAt: overrideDate }
+          : {}),
         bodyHtml: fs.readFileSync(path.join(root, "body.html"), "utf8"),
       };
     })
