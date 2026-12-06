@@ -127,6 +127,7 @@ export function blogDate(post: Pick<BlogPost, "publicationDate">): string {
 // Editorial date corrections for specific native posts, independent of the import time.
 const nativeDateOverrides: Readonly<Record<string, string>> = Object.freeze({
   "/blog/ptsd-and-relationships/": "2026-12-03",
+  "/blog/couples-communication-skills/": "2026-12-05",
 });
 
 // Native articles share the migrated article model, template and cards. Source
