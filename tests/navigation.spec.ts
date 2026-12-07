@@ -190,7 +190,7 @@ for (const width of [375, 390, 768, 1440]) {
             sessionStorage.getItem("bridge-inquiry-prompt-shown"),
           ),
         )
-        .toBe("1");
+        .toBe("/contact/");
       await expect(welcome).toBeHidden();
       await page.locator('[aria-controls="care-panel"]').focus();
       await page.keyboard.press("ArrowDown");
@@ -245,7 +245,7 @@ for (const width of [375, 390, 768, 1440]) {
       await page.evaluate(() =>
         sessionStorage.getItem("bridge-inquiry-prompt-shown"),
       ),
-    ).toBe("1");
+    ).toBe("/contact/");
     await page.keyboard.press("Escape");
     const heights = await page
       .locator("footer section a")
@@ -263,3 +263,25 @@ for (const width of [375, 390, 768, 1440]) {
     await page.screenshot({ path: testInfo.outputPath(`footer-${width}.png`) });
   });
 }
+
+test("shared cleanup: chatbot welcome returns on the next page", async ({ page }) => {
+  await page.goto("/");
+  const welcome = page.getByRole("button", { name: "Dismiss welcome prompt" });
+  const launcher = page.locator("#chat-open");
+  await expect(welcome).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "The Bridge" })).toHaveCount(0);
+  await welcome.click();
+  await expect(welcome).toHaveCount(0);
+  await page.reload();
+  await expect(welcome).not.toBeVisible();
+  await page.locator('main a[href="/therapists/"]').first().click();
+  await expect(page).toHaveURL(/\/therapists\/$/);
+  await expect(welcome).toBeVisible();
+  await launcher.click();
+  await page.locator("#widget-answer").fill("Test draft");
+  await expect(welcome).toHaveCount(0);
+  await expect(page.locator("#widget-answer")).toHaveValue("Test draft");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(welcome).toBeVisible();
+});

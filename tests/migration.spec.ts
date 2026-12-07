@@ -20,7 +20,7 @@ test("homepage matches reviewed design pixels and responsive geometry", async ({
   await page.emulateMedia({ reducedMotion: "reduce" });
 
   // Keep the timed welcome prompt out of layout snapshots; widget tests cover it separately.
-  await page.addInitScript(() => sessionStorage.setItem("bridge-inquiry-prompt-shown", "1"));
+  await page.addInitScript(() => sessionStorage.setItem("bridge-inquiry-prompt-shown", location.pathname));
   await ready(page, "/");
   await expect(page.locator("[data-duplicate]:visible")).toHaveCount(0);
   const geometry = (target: Page) =>
@@ -42,7 +42,7 @@ test("homepage matches reviewed design pixels and responsive geometry", async ({
     expect(url.origin, "Reference must be an independently built server").not.toBe(new URL(page.url()).origin);
     const reference = await page.context().newPage();
     await reference.emulateMedia({ reducedMotion: "reduce" });
-    await reference.addInitScript(() => sessionStorage.setItem("bridge-inquiry-prompt-shown", "1"));
+    await reference.addInitScript(() => sessionStorage.setItem("bridge-inquiry-prompt-shown", location.pathname));
     await ready(reference, new URL("/", url).href);
     expect(await geometry(page)).toEqual(await geometry(reference));
     before = await reference.screenshot({ fullPage: true, animations: "disabled", scale: "css" });

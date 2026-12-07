@@ -5,7 +5,7 @@ const base = process.env.INQUIRY_TEST_URL || "http://127.0.0.1:3032";
 try {
   for (const width of [375, 390, 768, 1440]) {
     const context = await browser.newContext({ viewport: { width, height: 1000 }, reducedMotion: "reduce" });
-    await context.addInitScript(() => sessionStorage.setItem("bridge-inquiry-prompt-shown", "1"));
+    await context.addInitScript(() => sessionStorage.setItem("bridge-inquiry-prompt-shown", location.pathname));
     const page = await context.newPage();
     await page.goto(base + "/anxiety-counseling-tyler/");
     for (const [label, panel] of [["Counseling Services", "care-panel"], ["Our Therapists", "team-panel"], ["Resources", "about-panel"]]) {

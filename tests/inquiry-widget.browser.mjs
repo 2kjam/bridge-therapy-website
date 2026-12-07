@@ -114,7 +114,7 @@ try {
  await expect(button('Send Inquiry')).toHaveCount(0);
  await expect(panel).not.toContainText(/(?:inquiry|submitting)[^.]*confirm[^.]*appointment/i);
  const storage=await page.evaluate(()=>({session:{...sessionStorage},local:{...localStorage}}));
- assert.deepEqual(storage,{session:{'bridge-inquiry-prompt-shown':'1'},local:{}});
+ assert.deepEqual(storage,{session:{'bridge-inquiry-prompt-shown':'/'},local:{}});
  await button('Restart conversation').click();
  await expect(log.locator('[data-speaker="visitor"]')).toHaveCount(0);
  await answer('Reset test'); await proceed(); await expect(log.locator('[data-typing]')).toBeVisible();

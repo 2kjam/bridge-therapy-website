@@ -13,7 +13,7 @@ try {
       viewport: { width, height: 844 },
     });
     await context.addInitScript(() =>
-      sessionStorage.setItem("bridge-inquiry-prompt-shown", "1"),
+      sessionStorage.setItem("bridge-inquiry-prompt-shown", location.pathname),
     );
     await context.route("**/*", (route) =>
       ["GET", "HEAD"].includes(route.request().method())

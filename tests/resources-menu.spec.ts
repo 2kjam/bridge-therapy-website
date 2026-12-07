@@ -5,7 +5,7 @@ for (const width of [375, 390, 768, 1024, 1100, 1280, 1440]) {
   test(`resources menu: retained destinations, deferred image and accessible layout at ${width}px`, async ({ page }, info) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.addInitScript(() => sessionStorage.setItem("bridge-inquiry-prompt-shown", "1"));
+    await page.addInitScript(() => sessionStorage.setItem("bridge-inquiry-prompt-shown", location.pathname));
     const imageRequests: string[] = [];
     page.on("request", request => { if (request.resourceType() === "image") imageRequests.push(request.url()); });
     await page.goto("/", { waitUntil: "networkidle" });

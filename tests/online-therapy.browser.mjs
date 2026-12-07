@@ -6,7 +6,7 @@ const browser = await chromium.launch({ channel: "msedge" });
 fs.mkdirSync("test-results/online-therapy", { recursive: true });
 try {
   const page = await browser.newPage({ baseURL, reducedMotion: "reduce" });
-  await page.addInitScript(() => sessionStorage.setItem("bridge-inquiry-prompt-shown", "1"));
+  await page.addInitScript(() => sessionStorage.setItem("bridge-inquiry-prompt-shown", location.pathname));
   for (const width of [375, 390, 768, 1024, 1100, 1280, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     const response = await page.goto("/online-therapy-texas/");

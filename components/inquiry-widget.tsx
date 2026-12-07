@@ -41,16 +41,37 @@ export function InquiryWidget() {
 
   const rememberPrompt = useCallback(() => {
     interacted.current = true;
-    try { sessionStorage.setItem(sessionKey, "1"); } catch { /* UI remains usable without storage. */ }
+    try { sessionStorage.setItem(sessionKey, window.location.pathname); } catch { /* UI remains usable without storage. */ }
   }, []);
   useEffect(() => {
-    try { if (sessionStorage.getItem(sessionKey)) return; } catch { /* Storage may be unavailable. */ }
-    const timer = setTimeout(() => {
-      if (interacted.current) return;
-      setPrompt(true);
-      try { sessionStorage.setItem(sessionKey, "1"); } catch { /* No contact information is stored. */ }
-    }, 1500);
-    return () => clearTimeout(timer);
+    const pathname = window.location.pathname;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    function schedule() {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (interacted.current) return;
+        setPrompt(true);
+        try { sessionStorage.setItem(sessionKey, pathname); } catch { /* No answers are stored. */ }
+      }, 1500);
+    }
+    function onPageShow(event: PageTransitionEvent) {
+      if (!event.persisted) return;
+      // Back/forward can restore a cached document instead of remounting it.
+      if (!widget.current || widget.current.dataset.open === "true") return;
+      interacted.current = false;
+      schedule();
+    }
+    window.addEventListener("pageshow", onPageShow);
+    let alreadyShown = false;
+    try {
+      alreadyShown = sessionStorage.getItem(sessionKey) === pathname;
+      if (!alreadyShown) sessionStorage.removeItem(sessionKey);
+    } catch { /* Storage may be unavailable. */ }
+    if (!alreadyShown) schedule();
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("pageshow", onPageShow);
+    };
   }, []);
   useEffect(() => () => { if (replyTimer.current) clearTimeout(replyTimer.current); }, []);
   useEffect(() => {

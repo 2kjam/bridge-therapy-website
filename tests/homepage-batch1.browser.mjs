@@ -12,7 +12,7 @@ try {
       reducedMotion: "reduce",
     });
     const page = await context.newPage();
-    await page.addInitScript(() => sessionStorage.setItem("bridge-inquiry-prompt-shown", "1"));
+    await page.addInitScript(() => sessionStorage.setItem("bridge-inquiry-prompt-shown", location.pathname));
     await page.goto(base + "/");
     await expect(page.locator("h1")).toHaveText(
       "Counseling and Therapy in Tyler, TX",

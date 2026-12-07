@@ -78,7 +78,7 @@ for (const width of [375, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.addInitScript(() =>
-      sessionStorage.setItem("bridge-inquiry-prompt-shown", "1"),
+      sessionStorage.setItem("bridge-inquiry-prompt-shown", location.pathname),
     );
     await page.goto("/contact/");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(

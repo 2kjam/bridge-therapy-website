@@ -12,7 +12,7 @@ for (const width of [320, 375, 390, 768, 1440]) {
   test(`homepage image delivery preserves frames and native-density detail at ${width}px`, async ({ page }, info) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.addInitScript(() => sessionStorage.setItem("bridge-inquiry-prompt-shown", "1"));
+    await page.addInitScript(() => sessionStorage.setItem("bridge-inquiry-prompt-shown", location.pathname));
     await page.goto("/");
     const pictures = page.locator(selector);
     const before = await pictures.evaluateAll(nodes => nodes.map(n => {
