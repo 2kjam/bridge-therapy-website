@@ -6,6 +6,19 @@ const record = value => value && typeof value === 'object' && !Array.isArray(val
 const clean = (value, limit) => typeof value === 'string' ? value.trim().replace(/\0/g, '').slice(0, limit) : '';
 const escape = value => value.replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const fail = () => new Error('Inquiry notification failed. The submission remains in Netlify Forms.');
+// Accept exactly one bare mailbox. Never truncate or repair an address.
+function visitorReplyTo(value, runtimeKey) {
+  if (typeof value !== "string" || /[\x00-\x1f\x7f]/.test(value)) return undefined;
+  const address = value.trim();
+  if (!address || address.length > 254 || (typeof runtimeKey === "string" && runtimeKey.length >= 8 && address.includes(runtimeKey)) || /\b(?:re_|sk-(?:proj-)?)[A-Za-z0-9_-]{16,}\b/i.test(address)) return undefined;
+  const [local, domain, extra] = address.split("@");
+  if (extra !== undefined || !domain || !local || local.length > 64) return undefined;
+  if (!/^[A-Za-z0-9!#$%&'*+/=?^_{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_{|}~-]+)*$/.test(local)) return undefined;
+  const labels = domain.split(".");
+  if (labels.length < 2 || !labels.every(label => /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(label))) return undefined;
+  return address;
+}
+
 export function recipients(value) {
   if (typeof value !== 'string') throw fail();
   const list = [...new Set(value.split(',').map(v => v.trim()).filter(Boolean))];
@@ -41,6 +54,9 @@ export function createNotifier({env = key => globalThis.Netlify?.env.get(key), f
     if (env('INQUIRY_NOTIFICATION_TEST_MODE') === 'true') {
       message.to = ['adam.wood@2kjam.com']; message.subject = 'SYNTHETIC TEST — Bridge inquiry notification';
       message.text = 'Synthetic Bridge notification delivery check.'; delete message.html;
+    } else {
+      const replyTo = visitorReplyTo(data.email, key);
+      if (replyTo) message.reply_to = replyTo;
     }
     const body = JSON.stringify(message);
     const headers = {Authorization:'Bearer '+key,'Content-Type':'application/json','Idempotency-Key':'bridge/'+env('SITE_ID')+'/'+(env('INQUIRY_NOTIFICATION_TEST_MODE') === 'true' ? 'test/' : 'live/')+id};

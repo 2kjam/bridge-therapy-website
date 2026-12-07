@@ -17,3 +17,21 @@ test('transient failures retry with same idempotency key',async()=>{const {handl
 test('permanent failure is not retried',async()=>{const {handler,calls}=fixture({}, {ok:false,status:422});await assert.rejects(handler({data}));assert.equal(calls.length,1);});
 test('synthetic mode excludes all submitted data',async()=>{const {handler,calls}=fixture({INQUIRY_NOTIFICATION_TEST_MODE:'true'});await handler({data});const m=JSON.parse(calls[0].body);assert.deepEqual(m.to,['adam.wood@2kjam.com']);assert.doesNotMatch(calls[0].body,/visitor|Example|script/);});
 test('handler exposes no fetch endpoint',async()=>{const m=await import('../netlify/functions/inquiry-notification.mjs');assert.equal(m.default.fetch,undefined);assert.equal(typeof m.default.formSubmitted,'function');});
+
+test('Reply uses one valid visitor address; sender and recipients stay fixed', async()=> {
+  for (const [email, expected] of [[' visitor+tag@example.com ', 'visitor+tag@example.com'], ['one@example.com,two@example.com', undefined], ['one@example.com\r\nBcc: two@example.com', undefined], ['Name <one@example.com>', undefined], ['', undefined]]) {
+    const {handler,calls}=fixture({SITE_ID:'1c0ce777-b889-4f6b-8292-ef7590a4a25e'});
+    await handler({data:{...data,email,reply_to:'not-used@example.com'}});
+    const {from,to,reply_to,cc,bcc}=JSON.parse(calls[0].body);
+    assert.equal(from,defaults.INQUIRY_NOTIFICATION_FROM);
+    assert.deepEqual(to,['owner@example.com','copy@example.com']);
+    assert.equal(reply_to,expected);
+    assert.equal(cc,undefined);
+    assert.equal(bcc,undefined);
+  }
+});
+test('Synthetic notices do not contain a visitor Reply-To',async()=>{
+  const {handler,calls}=fixture({INQUIRY_NOTIFICATION_TEST_MODE:'true'});
+  await handler({data});
+  assert.equal(JSON.parse(calls[0].body).reply_to,undefined);
+});
