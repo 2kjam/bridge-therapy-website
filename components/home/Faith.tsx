@@ -29,9 +29,9 @@ export function Faith() {
       <div className={"faith-statement"}>
         <p className={"eyebrow"}>{"HOPE LOOKS DIFFERENT HERE"}</p>
         <p className={"faith-quote"}>
-          {"Walking alongside you"}
+          {"Walking alongside you "}
           <br />
-          {"with compassion, thoughtful care,"}
+          {"with compassion, thoughtful care, "}
           <br />
           {"and hope rooted in Christ."}
         </p>
