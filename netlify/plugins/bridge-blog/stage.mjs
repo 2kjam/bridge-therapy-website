@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile, access } from 'node:fs/promises';
 import { join } from 'node:path';
+import { restoreArticlePartnerLinks } from './partner-links.mjs';
 import { digest, origin, validSlug, imageUrl } from '../../../lib/bridge-blg-intake.mjs';
 const has = (path)=>access(path).then(()=>true,()=>false);
 function validated(record, key){
@@ -53,7 +54,7 @@ export async function stageApprovedRecords(store,root){
     const body=record.slug==='online-therapy-insurance-texas'
       ? record.body.replace("<p>Our advice is simple. Call your insurer, ask the three questions in this article, and then reach out to us so we can talk through what works for you.</p>",'')
       : record.body;
-    await writeFile(join(dir,'body.html'),body,{flag:'wx'});
+    await writeFile(join(dir,'body.html'),restoreArticlePartnerLinks(record.slug,body),{flag:'wx'});
     await writeFile(join(dir,'metadata.json'),JSON.stringify(metadata,null,2)+'\n',{flag:'wx'});
     paths.push(articlePath);
     rendered++;
