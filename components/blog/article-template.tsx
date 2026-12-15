@@ -32,6 +32,21 @@ const copiedArticleCards: Record<string, string[][]> = {
       "<p>TThe Bridge Therapeutic Services</p>",
       "<p><a href=\"tel:+19032838729\">Call us+1 903 283 8729</a></p>"
     ]
+  ],
+  "online-christian-counseling": [
+    [
+      "<p>The Bridge Therapeutic Services</p>",
+      "<p>thebridgetherapy.com</p>",
+      "<p>Faith-informed support from home</p>",
+      "<p>Explore Christian counseling grounded in evidence-based methods, with telehealth options for individuals, couples, families, children and teens across Texas.</p>",
+      "<p><a href=\"/christian-counseling-tyler/\">Christian counseling</a></p>"
+    ],
+    [
+      "<p>The Bridge Therapeutic Services</p>",
+      "<p>Talk about online Christian counseling</p>",
+      "<p>Call to discuss how faith-informed counseling and telehealth options may support your mental health needs.</p>",
+      "<p><a href=\"tel:+19032838729\">+1 903 283 8729</a><a href=\"tel:+19032838729\">Call us</a></p>"
+    ]
   ]
 };
 function removeDuplicateArticleCards(slug: string, body: string) {
