@@ -47,6 +47,27 @@ const copiedArticleCards: Record<string, string[][]> = {
       "<p>Call to discuss how faith-informed counseling and telehealth options may support your mental health needs.</p>",
       "<p><a href=\"tel:+19032838729\">+1 903 283 8729</a><a href=\"tel:+19032838729\">Call us</a></p>"
     ]
+  ],
+  "what-happens-in-couples-therapy": [
+    [
+      "<p>The Bridge Therapeutic Services</p>",
+      "<p>thebridgetherapy.com</p>",
+      "<p>Find a Path Forward Together</p>",
+      "<p>The Bridge offers faith-informed couples counseling in Tyler and by telehealth across Texas, with evidence-based care tailored to your needs.</p>",
+      "<p><a href=\"/\">Visit</a></p>"
+    ],
+    [
+      "<p>The Bridge Therapeutic Services</p>",
+      "<p>Talk About Couples Counseling</p>",
+      "<p>Call to ask about faith-informed couples counseling and support for the relationship challenges you and your partner are facing.</p>",
+      "<p><a href=\"tel:+19032838729\">+1 903 283 8729Call us</a></p>"
+    ],
+    [
+      "<p>The Bridge Therapeutic Services</p>",
+      "<p>Talk About Couples Counseling</p>",
+      "<p>Call to ask about faith-informed couples counseling and support for the relationship challenges you and your partner are facing.</p>",
+      "<p><a href=\"tel:+19032838729\">+1 903 283 8729</a><a href=\"tel:+19032838729\">Call us</a></p>"
+    ]
   ]
 };
 function removeDuplicateArticleCards(slug: string, body: string) {
