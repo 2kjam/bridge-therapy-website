@@ -7,11 +7,42 @@ import { presentArticleBody } from "@/lib/blog-presentation";
 import { SiteShell } from "@/components/site-shell";
 import { blogDate, getVisibleBlogPosts, type BlogPost } from "@/lib/blog";
 
-const fosterPlainTextCard = ["<p>The Bridge Therapeutic Services</p>","<p>thebridgetherapy.com</p>","<p>Support for Children in Foster Care</p>","<p>Explore child and teen counseling at The Bridge, with a compassionate, faith-informed approach and telehealth options across Texas.</p>","<p><a href=\"/child-teen-counseling-tyler/\">Child &amp; teen counseling</a></p>"];
-function removeDuplicateFosterCard(slug: string, body: string) {
-  if (slug !== "foster-care-counseling" || !body.includes("<h2>Support for Children in Foster Care</h2>")) return body;
+const copiedArticleCards: Record<string, string[][]> = {
+  "foster-care-counseling": [
+    [
+      "<p>The Bridge Therapeutic Services</p>",
+      "<p>thebridgetherapy.com</p>",
+      "<p>Support for Children in Foster Care</p>",
+      "<p>Explore child and teen counseling at The Bridge, with a compassionate, faith-informed approach and telehealth options across Texas.</p>",
+      "<p><a href=\"/child-teen-counseling-tyler/\">Child &amp; teen counseling</a></p>"
+    ]
+  ],
+  "christian-depression-counseling": [
+    [
+      "<p>The Bridge Therapeutic Services</p>",
+      "<p>thebridgetherapy.com</p>",
+      "<p>Bring Faith Into Depression Care</p>",
+      "<p>The Bridge combines evidence-based methods with a Christian perspective, with counseling available in person or by telehealth across Texas.</p>",
+      "<p><a href=\"/christian-counseling-tyler/\">Christian counseling</a></p>"
+    ],
+    [
+      "<p>The Bridge Therapeutic Services</p>",
+      "<p>Talk About Faith And Depression</p>",
+      "<p>Call to discuss counseling that brings evidence-based methods together with a Christian perspective for your situation.</p>",
+      "<p>TThe Bridge Therapeutic Services</p>",
+      "<p><a href=\"tel:+19032838729\">Call us+1 903 283 8729</a></p>"
+    ]
+  ]
+};
+function removeDuplicateArticleCards(slug: string, body: string) {
+  if (!Object.hasOwn(copiedArticleCards, slug)) return body;
   const escapeRE = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return body.replace(new RegExp(fosterPlainTextCard.map(escapeRE).join("\\s*") + "\\s*", "g"), "");
+  for (const copy of copiedArticleCards[slug]) {
+    const heading = copy.find((part,index) => index > 0 && !part.includes("thebridgetherapy.com"));
+    if (!heading || !body.includes(heading.replace("<p>","<h2>").replace("</p>","</h2>"))) continue;
+    body = body.replace(new RegExp(copy.map(escapeRE).join("\\s*") + "\\s*", "g"), "");
+  }
+  return body;
 }
 
 export const blogStyles = [
@@ -101,7 +132,7 @@ export function ArticleTemplate({ post }: { post: BlogPost }) {
             className="legacy-article-body"
             data-original-article-body
             dangerouslySetInnerHTML={{
-              __html: removeDuplicateFosterCard(post.id, presentArticleBody(post.bodyHtml)),
+              __html: removeDuplicateArticleCards(post.id, presentArticleBody(post.bodyHtml)),
             }}
           />
           <ArticleAuthorCard post={post} />
