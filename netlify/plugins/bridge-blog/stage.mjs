@@ -23,20 +23,6 @@ function validated(record, key){
     return {...image,filename:image.name+'.'+image.extension,bytes};
   });
 }
-const fosterPlainTextCard = [
-  "<p>The Bridge Therapeutic Services</p>",
-  "<p>thebridgetherapy.com</p>",
-  "<p>Support for Children in Foster Care</p>",
-  "<p>Explore child and teen counseling at The Bridge, with a compassionate, faith-informed approach and telehealth options across Texas.</p>",
-  "<p><a href=\"/child-teen-counseling-tyler/\">Child &amp; teen counseling</a></p>"
-];
-function removeDuplicateFosterCard(slug,body){
-  if(slug!=='foster-care-counseling'||!body.includes('<h2>Support for Children in Foster Care</h2>'))return body;
-  const escapeRE=(value)=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\export async function stageApprovedRecords');
-  const copiedCard=new RegExp(fosterPlainTextCard.map(escapeRE).join('\\s*')+'\\s*','g');
-  return body.replace(copiedCard,'');
-}
-
 export async function stageApprovedRecords(store,root){
   const records=await store.list({prefix:'post/'});
   const analytics=join(root,'lib','analytics-public-paths.mjs');
@@ -68,7 +54,7 @@ export async function stageApprovedRecords(store,root){
     const body=record.slug==='online-therapy-insurance-texas'
       ? record.body.replace("<p>Our advice is simple. Call your insurer, ask the three questions in this article, and then reach out to us so we can talk through what works for you.</p>",'')
       : record.body;
-    await writeFile(join(dir,'body.html'),restoreArticlePartnerLinks(record.slug,removeDuplicateFosterCard(record.slug,body)),{flag:'wx'});
+    await writeFile(join(dir,'body.html'),restoreArticlePartnerLinks(record.slug,body),{flag:'wx'});
     await writeFile(join(dir,'metadata.json'),JSON.stringify(metadata,null,2)+'\n',{flag:'wx'});
     paths.push(articlePath);
     rendered++;
