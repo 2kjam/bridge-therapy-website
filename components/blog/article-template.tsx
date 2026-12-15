@@ -4,19 +4,15 @@ import { StructuredData } from "@/components/structured-data";
 import { articleSchema } from "@/lib/seo/schema";
 import { blogHero } from "@/lib/presentation-images";
 import { presentArticleBody } from "@/lib/blog-presentation";
-
-const fosterPlainTextCard = [
-  "<p>The Bridge Therapeutic Services</p>",
-  "<p>thebridgetherapy.com</p>",
-  "<p>Support for Children in Foster Care</p>",
-  "<p>Explore child and teen counseling at The Bridge, with a compassionate, faith-informed approach and telehealth options across Texas.</p>",
-  "<p><a href=\"/child-teen-counseling-tyler/\">Child &amp; teen counseling</a></p>"
-];
-function removeDuplicateFosterCard(slug: string, body: string){
-  if(slug!=='foster-care-counseling'||!body.includes('<h2>Support for Children in Foster Care</h2>'))return body;
-  const escapeRE=(value: string)=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\
 import { SiteShell } from "@/components/site-shell";
 import { blogDate, getVisibleBlogPosts, type BlogPost } from "@/lib/blog";
+
+const fosterPlainTextCard = ["<p>The Bridge Therapeutic Services</p>","<p>thebridgetherapy.com</p>","<p>Support for Children in Foster Care</p>","<p>Explore child and teen counseling at The Bridge, with a compassionate, faith-informed approach and telehealth options across Texas.</p>","<p><a href=\"/child-teen-counseling-tyler/\">Child &amp; teen counseling</a></p>"];
+function removeDuplicateFosterCard(slug: string, body: string) {
+  if (slug !== "foster-care-counseling" || !body.includes("<h2>Support for Children in Foster Care</h2>")) return body;
+  const escapeRE = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return body.replace(new RegExp(fosterPlainTextCard.map(escapeRE).join("\\s*") + "\\s*", "g"), "");
+}
 
 export const blogStyles = [
   "/style.css",
