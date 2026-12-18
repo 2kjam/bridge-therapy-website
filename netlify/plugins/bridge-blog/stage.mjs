@@ -36,8 +36,13 @@ export async function stageApprovedRecords(store,root){
     if(await has(dir))continue; // a reviewed source-controlled article always wins
     const imageDir=join(root,'public','assets','blog',record.slug);
     // Use reviewed retouches only for these posts; preserve the archived originals.
-    const hasReviewedCover=['resentment-in-marriage','adhd-emotional-regulation'].includes(record.slug);
-    const coverFile=hasReviewedCover?'cover-logo-refresh.jpg':imgs[0].filename;
+    const reviewedCoverBySlug={
+      'resentment-in-marriage':'cover-logo-refresh.jpg',
+      'adhd-emotional-regulation':'cover-logo-refresh.jpg',
+      'relationship-trust-issues':'cover-logo-refresh.webp',
+    };
+    const hasReviewedCover=Object.hasOwn(reviewedCoverBySlug,record.slug);
+    const coverFile=hasReviewedCover?reviewedCoverBySlug[record.slug]:imgs[0].filename;
     if(hasReviewedCover&&!(await has(join(imageDir,coverFile))))
       throw Error('Reviewed cover retouch is missing');
     const src='/assets/blog/'+record.slug+'/'+coverFile;

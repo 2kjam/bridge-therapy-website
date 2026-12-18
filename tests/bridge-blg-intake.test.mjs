@@ -51,24 +51,25 @@ test('verified originals make static paths, title, byline and analytics availabl
   }finally{await rm(dir,{recursive:true,force:true});}
 });
 
-test('ADHD cover override preserves the vendor original and matches the sharing image',async()=>{
+for (const [slug, coverFile] of [['adhd-emotional-regulation','cover-logo-refresh.jpg'],['relationship-trust-issues','cover-logo-refresh.webp']]) {
+test(slug+' cover override preserves the vendor original and matches the sharing image',async()=>{
   const dir=await mkdtemp(join(tmpdir(),'bridge-blg-cover-'));
   try{
-    const slug='adhd-emotional-regulation';
     const post=normalizeArticle({...raw,slug},fixed);
     const bytes=await readFile(new URL('../public/assets/blog/grief-and-faith/1795884053649_Woman-in-quiet-prayer-beside-an-open-Bible.jpeg',import.meta.url));
     post.images=await verifiedImages(post,async()=>new Response(bytes,{headers:{'content-type':'image/jpeg'}}));
     const imageDir=join(dir,'public','assets','blog',slug);
-    const override=await readFile(new URL('../public/assets/blog/adhd-emotional-regulation/cover-logo-refresh.jpg',import.meta.url));
+    const override=await readFile(new URL('../public/assets/blog/'+slug+'/'+coverFile,import.meta.url));
     await mkdir(imageDir,{recursive:true});
-    await writeFile(join(imageDir,'cover-logo-refresh.jpg'),override);
+    await writeFile(join(imageDir,coverFile),override);
     await mkdir(join(dir,'lib'),{recursive:true});
     await writeFile(join(dir,'lib','analytics-public-paths.mjs'),'export const publicAnalyticsPaths = Object.freeze([\n]);\n');
     await stageApprovedRecords({list:async()=>({blobs:[{key:'post/'+slug}]}),get:async()=>post},dir);
     const meta=JSON.parse(await readFile(join(dir,'content','new-blog',slug,'metadata.json'),'utf8'));
-    assert.equal(meta.featuredImage.src,'/assets/blog/'+slug+'/cover-logo-refresh.jpg');
+    assert.equal(meta.featuredImage.src,'/assets/blog/'+slug+'/'+coverFile);
     assert.equal(new URL(meta.seo.sourceOpenGraphImage).pathname,meta.featuredImage.src);
     assert.deepEqual(await readFile(join(imageDir,'cover.jpg')),bytes);
-    assert.deepEqual(await readFile(join(imageDir,'cover-logo-refresh.jpg')),override);
+    assert.deepEqual(await readFile(join(imageDir,coverFile)),override);
   }finally{await rm(dir,{recursive:true,force:true});}
 });
+}
