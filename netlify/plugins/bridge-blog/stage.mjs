@@ -37,6 +37,7 @@ export async function stageApprovedRecords(store,root){
     const imageDir=join(root,'public','assets','blog',record.slug);
     // Use reviewed retouches only for these posts; preserve the archived originals.
     const reviewedCoverBySlug={
+      'avoiding-conflict-in-relationships':'cover-logo-warm-white.webp',
       'resentment-in-marriage':'cover-logo-refresh.jpg',
       'adhd-emotional-regulation':'cover-logo-refresh.jpg',
       'relationship-trust-issues':'cover-logo-refresh.webp',
