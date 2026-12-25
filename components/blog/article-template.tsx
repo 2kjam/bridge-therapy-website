@@ -4,6 +4,7 @@ import { StructuredData } from "@/components/structured-data";
 import { articleSchema } from "@/lib/seo/schema";
 import { blogHero } from "@/lib/presentation-images";
 import { presentArticleBody } from "@/lib/blog-presentation";
+import { presentApprovedPartnerLinks } from "@/lib/approved-partner-links";
 import { SiteShell } from "@/components/site-shell";
 import { blogDate, getVisibleBlogPosts, type BlogPost } from "@/lib/blog";
 
@@ -168,7 +169,7 @@ export function ArticleTemplate({ post }: { post: BlogPost }) {
             className="legacy-article-body"
             data-original-article-body
             dangerouslySetInnerHTML={{
-              __html: removeDuplicateArticleCards(post.id, presentArticleBody(post.bodyHtml)),
+              __html: presentApprovedPartnerLinks(post.id, removeDuplicateArticleCards(post.id, presentArticleBody(post.bodyHtml))),
             }}
           />
           <ArticleAuthorCard post={post} />
